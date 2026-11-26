@@ -151,6 +151,15 @@ main{max-width:880px;margin:0 auto;padding:0 16px 120px}
 .aviso-et{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted)}
 .aviso-et .ok{display:inline-flex;align-items:center;gap:5px;color:var(--ok);font-weight:600}
 .aviso-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:var(--ok-soft);color:var(--ok);font-weight:700;font-size:13px;text-decoration:none;flex:none}
+.manual-c{display:flex;flex-direction:column;gap:12px}.manual-c>div:first-child b{display:flex;align-items:center;gap:7px;font-size:16px}.manual-c>div:first-child span{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+.lote{display:flex;flex-direction:column;gap:8px}
+.lote-r{display:grid;grid-template-columns:18px 0.7fr 1fr 1fr 30px;gap:6px 6px;align-items:end;background:var(--surface-2);border-radius:12px;padding:8px 6px}
+.lote-r .in{min-height:40px;padding:7px 9px;font-size:15px;min-width:0;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:9px}
+.lote-r .lote-nm{grid-column:2 / 5;grid-row:1}
+.lote-m{display:flex;flex-direction:column;gap:2px;min-width:0;grid-row:2}.lote-m span{font-size:11.5px;font-weight:700;color:var(--muted)}
+.lote-r .lote-f{grid-column:2 / 5;grid-row:3;min-height:36px;font-size:13.5px;padding:4px 8px}
+.lote-n{font-family:var(--num);font-weight:700;color:var(--muted);font-size:13px;text-align:center;grid-row:1 / span 3;align-self:center}
+.lote-x{grid-row:1 / span 3;grid-column:5;align-self:center;border:0;background:none;color:var(--muted);width:32px;height:32px;border-radius:99px;display:grid;place-items:center;cursor:pointer}
 .cut-prog{margin-top:12px}.cp-top{display:flex;justify-content:space-between;align-items:center}.cp-top b{display:inline-flex;align-items:center;gap:7px}
 .cp-bar{height:8px;border-radius:99px;background:var(--line);margin-top:10px;overflow:hidden}.cp-bar i{display:block;height:100%;background:var(--st2);border-radius:99px;transition:width .3s}
 .cut-chk{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
@@ -1087,9 +1096,11 @@ function tResumo(p){
 function tPecas(p){
   const c=calc(p);
   const assist=vAssist(p);
-  if(!p.pecas.length)return assist+`<div style="text-align:center;margin-top:18px"><button class="btn ghost" data-act="novaPeca">${icon("plus",17)}Ou cadastre peça por peça</button></div>`;
+  const manual=`<section class="card manual-c section-gap"><div><b>${icon("pieces",18)}Inserir peças à mão</b><span>Digite nome, quantidade e medidas de cada peça.</span></div>
+    <div class="two"><button class="btn tape" data-act="loteAbrir">${icon("plus",17)}Várias de uma vez</button><button class="btn" data-act="novaPeca">${icon("plus",17)}Uma peça</button></div></section>`;
+  if(!p.pecas.length)return manual+assist;
   const varias=p.chapas.length>1;
-  return assist+`<div class="tiles section-gap"><div class="tile"><div class="l">Peças</div><div class="v" data-calc="qtd"></div></div><div class="tile"><div class="l">Área</div><div class="v" data-calc="area"></div></div><div class="tile"><div class="l">Fita</div><div class="v" data-calc="fita"></div></div></div>
+  return manual+assist+`<div class="tiles section-gap"><div class="tile"><div class="l">Peças</div><div class="v" data-calc="qtd"></div></div><div class="tile"><div class="l">Área</div><div class="v" data-calc="area"></div></div><div class="tile"><div class="l">Fita</div><div class="v" data-calc="fita"></div></div></div>
   <div class="rows">${p.pecas.map(pc=>{const ch=varias?(p.chapas.find(x=>x.id===pc.material)||{}).nome:"";
     return `<button class="rowc" data-peca="${pc.id}"><span class="mini">${mini(pc)}</span>
       <span class="body"><span class="t" style="display:block">${esc(pc.nome||"Peça sem nome")}</span><span class="dims">${pc.comp||0} × ${pc.larg||0}<small> mm</small></span><span class="s" style="display:block">${fitaTxt(pc)}${pc.curva?" · "+curvaTxt(pc):""}${pc.veio?" · segue o veio":""}${ch?" · "+esc(ch):""}${pc.origem==="movel"?" · "+esc(origemTxt(p,pc)):""}</span></span>
@@ -1164,6 +1175,47 @@ dlg.addEventListener("click",e=>{if(e.target===dlg)fecharDlg()});
 const cab=(t)=>`<div class="sheet-head"><h2>${t}</h2><button class="iconbtn" data-act="fechar" aria-label="Fechar" style="box-shadow:none;background:var(--surface-2)">${icon("x",20)}</button></div>`;
 
 /* Peça */
+const FITAS_LOTE=[["","Sem fita"],["c1","1 lado comprido"],["c1c2","2 lados compridos"],["c1l1","1 comprido + 1 curto"],["c1l1l2","1 comprido + 2 curtos"],["c1c2l1","2 compridos + 1 curto"],["c1c2l1l2","Todos os lados"]];
+function linhaLote(){return {nome:"",qtd:"1",comp:"",larg:"",fita:"",mat:""};}
+function abrirLote(){const p=S.projetos.get(S.atual);S.lote=[linhaLote(),linhaLote(),linhaLote()];S.loteTxt="";S.loteMat=(p.pecas[p.pecas.length-1]||{}).material||p.chapas[0].id;folhaLote();setTimeout(()=>{const el=dlgC.querySelector('[data-l="0:nome"]');el&&el.focus()},80);}
+function folhaLote(){
+  const p=S.projetos.get(S.atual),L=S.lote,varias=p.chapas.length>1;
+  const ok=L.filter(r=>numBR(r.comp)>0&&numBR(r.larg)>0).length;
+  abrirDlg(`${cab("Inserir peças à mão")}
+  <p class="as-note" style="margin:0 0 10px;color:var(--muted)">Preencha uma peça por linha, com as medidas em milímetros. Ao dar Enter na largura, o app pula para a próxima linha.</p>
+  ${varias?`<label class="f" style="margin-bottom:10px">Chapa destas peças<select class="in" data-lmat>${p.chapas.map(c=>`<option value="${c.id}" ${S.loteMat===c.id?"selected":""}>${esc(c.nome)}</option>`).join("")}</select></label>`:""}
+  <div class="lote">
+    ${L.map((r,i)=>`<div class="lote-r">
+      <span class="lote-n">${i+1}</span>
+      <input class="in lote-nm" data-l="${i}:nome" value="${esc(r.nome)}" placeholder="Nome da peça (ex.: Lateral)" autocomplete="off" list="nomes-peca" aria-label="Nome da peça ${i+1}">
+      <label class="lote-m"><span>Qtd</span><input class="in" data-l="${i}:qtd" value="${esc(r.qtd)}" inputmode="numeric"></label>
+      <label class="lote-m"><span>Compr. (mm)</span><input class="in" data-l="${i}:comp" value="${esc(r.comp)}" inputmode="numeric"></label>
+      <label class="lote-m"><span>Larg. (mm)</span><input class="in" data-l="${i}:larg" value="${esc(r.larg)}" inputmode="numeric" enterkeyhint="next"></label>
+      <select class="in lote-f" data-l="${i}:fita" aria-label="Fita de borda da peça ${i+1}">${FITAS_LOTE.map(([k,t])=>`<option value="${k}" ${r.fita===k?"selected":""}>Fita: ${t}</option>`).join("")}</select>
+      <button type="button" class="lote-x" data-lrem="${i}" aria-label="Tirar linha ${i+1}">${icon("x",15)}</button>
+    </div>`).join("")}
+  </div>
+  <datalist id="nomes-peca">${NOMES_PECA.map(n=>`<option value="${n}">`).join("")}</datalist>
+  <button type="button" class="btn ghost wide" data-act="loteLinha" style="margin-top:8px">${icon("plus",17)}Mais uma linha</button>
+  <details class="mais" ${S.loteTxt?"open":""} style="margin-top:10px"><summary>Colar uma lista pronta</summary>
+    <p class="as-note" style="margin:6px 0;color:var(--muted)">Uma peça por linha: nome, quantidade, comprimento e largura. Exemplo:<br><b>Lateral 2 700 500</b> ou <b>Prateleira 3x 864x480</b></p>
+    <textarea class="in" id="lote-txt" rows="4" placeholder="Lateral 2 700 500&#10;Base 1 900 500">${esc(S.loteTxt||"")}</textarea>
+    <button type="button" class="btn wide" data-act="loteColar" style="margin-top:8px">Passar para a tabela</button></details>
+  <div class="sheet-actions"><button class="btn dark wide" data-act="loteSalvar">${icon("check",18)}<span data-lcount>${ok?`Adicionar ${ok} peça${ok>1?"s":""}`:"Adicionar peças"}</span></button></div>`,"lote");
+}
+function numBR(v){return Number(String(v||"").replace(/\./g,"").replace(",","."))||0;}
+function loteContar(){const ok=S.lote.filter(r=>numBR(r.comp)>0&&numBR(r.larg)>0).length;const el=dlgC.querySelector("[data-lcount]");if(el)el.textContent=ok?`Adicionar ${ok} peça${ok>1?"s":""}`:"Adicionar peças";}
+function loteColar(){const t=(dlgC.querySelector("#lote-txt")||{}).value||"";let n=0;
+  const novas=t.split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{const nums=(l.match(/\d+(?:[.,]\d+)?/g)||[]);const nome=l.replace(/\d+(?:[.,]\d+)?\s*(?:x|×|mm|un|pç|pc|peças?)?/gi," ").replace(/[-–:;|x×,]+\s*$/,"").replace(/\s+/g," ").trim();
+    if(nums.length<2)return null;let q="1",c,lg;if(nums.length>=3){[q,c,lg]=nums;}else{[c,lg]=nums;}n++;return {nome,qtd:q,comp:c.replace(",","."),larg:lg.replace(",","."),fita:"",mat:""};}).filter(Boolean);
+  if(!n){toast("Não achei medidas. Use: nome, quantidade, comprimento e largura");return;}
+  S.lote=S.lote.filter(r=>r.nome||r.comp||r.larg).concat(novas);S.loteTxt="";folhaLote();toast(`${n} linha${n>1?"s":""} na tabela. Confira e toque em Adicionar.`);}
+function loteSalvar(){const p=S.projetos.get(S.atual);const boas=S.lote.filter(r=>numBR(r.comp)>0&&numBR(r.larg)>0);
+  const faltam=S.lote.filter(r=>(r.nome||r.comp||r.larg)&&!(numBR(r.comp)>0&&numBR(r.larg)>0)).length;
+  if(!boas.length){toast("Preencha comprimento e largura de pelo menos uma peça");return;}
+  boas.forEach(r=>{const pc=novaPeca(p);pc.nome=(r.nome||"").trim();pc.qtd=Math.max(1,Math.round(numBR(r.qtd)||1));pc.comp=Math.round(numBR(r.comp));pc.larg=Math.round(numBR(r.larg));
+    pc.material=S.loteMat||pc.material;const f=r.fita||"";pc.fita={c1:/c1/.test(f),c2:/c2/.test(f),l1:/l1/.test(f),l2:/l2/.test(f)};p.pecas.push(pc);});
+  salvar(S.atual);fecharDlg();S.aba="pecas";render();toast(`${boas.length} peça${boas.length>1?"s":""} adicionada${boas.length>1?"s":""}${faltam?` · ${faltam} linha${faltam>1?"s":""} sem medida ficou de fora`:""}`);}
 function abrirPeca(id){
   const p=S.projetos.get(S.atual);
   S.draftNovo=!id;
@@ -2970,14 +3022,17 @@ function aoEditar(e){
   if(["cliente","telefone","prazo"].includes(el.dataset.f)){const h=app.querySelector(".phero .client-line");if(h)h.innerHTML=heroCliente(p);}
   if(S.aba==="corte"){clearTimeout(aoEditar._t);aoEditar._t=setTimeout(()=>{const o=document.getElementById("corte-out");if(o)o.innerHTML=vPlano(p)},300);}
 }
-document.addEventListener("input",e=>{if(e.target.id==="mvfiltro"){filtrarCatalogo(e.target.value);return;}if(e.target.id==="mvtxt"){e.target.style.height="auto";e.target.style.height=Math.min(220,e.target.scrollHeight+4)+"px";S.mvtxt=e.target.value;clearTimeout(aoEditar._x);aoEditar._x=setTimeout(()=>{const o=document.getElementById("mv-out");if(o)o.innerHTML=vMovelOut(S.projetos.get(S.atual));},120);return;}
+document.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.l&&S.lote){const [i,k]=e.target.dataset.l.split(":");if(S.lote[i])S.lote[i][k]=e.target.value;loteContar();return;}if(e.target.id==="lote-txt"){S.loteTxt=e.target.value;return;}if(e.target.dataset&&e.target.dataset.lmat!==undefined){S.loteMat=e.target.value;return;}if(e.target.id==="mvfiltro"){filtrarCatalogo(e.target.value);return;}if(e.target.id==="mvtxt"){e.target.style.height="auto";e.target.style.height=Math.min(220,e.target.scrollHeight+4)+"px";S.mvtxt=e.target.value;clearTimeout(aoEditar._x);aoEditar._x=setTimeout(()=>{const o=document.getElementById("mv-out");if(o)o.innerHTML=vMovelOut(S.projetos.get(S.atual));},120);return;}
   if(e.target.id==="assist"){e.target.style.height="auto";e.target.style.height=Math.min(220,e.target.scrollHeight+4)+"px";S.assist.texto=e.target.value;S.assist.ia=null;S.assist.nota="";clearTimeout(atualizarAssist._t);atualizarAssist._t=setTimeout(atualizarAssist,120);return;}if(e.target.id==="novoPag")return;if(e.target.type!=="checkbox"&&e.target.tagName!=="SELECT")aoEditar(e)});
-document.addEventListener("change",e=>{if(e.target.matches("[data-dentro]")){S.dentro=e.target.checked;atualizarVista();return;}if(e.target.type==="checkbox"||e.target.tagName==="SELECT")aoEditar(e)});
+document.addEventListener("change",e=>{if(e.target.dataset&&(e.target.dataset.l||e.target.dataset.lmat!==undefined)&&S.lote){if(e.target.dataset.lmat!==undefined)S.loteMat=e.target.value;else{const [i,k]=e.target.dataset.l.split(":");if(S.lote[i])S.lote[i][k]=e.target.value;}return;}if(e.target.matches("[data-dentro]")){S.dentro=e.target.checked;atualizarVista();return;}if(e.target.type==="checkbox"||e.target.tagName==="SELECT")aoEditar(e)});
 document.addEventListener("keydown",e=>{
   if(e.key==="Enter"&&e.target.id==="mvtxt"&&!e.shiftKey){e.preventDefault();if((S.mvtxt||"").trim())aplicarTextoMovel();return;}
   if(e.key==="Enter"&&e.target.id==="assist"&&!e.shiftKey){e.preventDefault();const p=S.projetos.get(S.atual);if(itensAssist(p).length)assistAdd();else if(S.sample&&S.assist.texto.trim())assistIA();return;}
   if(e.key!=="Enter"||e.target.tagName==="TEXTAREA")return;const el=e.target;
   if(el.id==="novoPag"){e.preventDefault();acao("addPag");return;}
+  if(el.dataset.l&&S.lote){e.preventDefault();const [i,k]=el.dataset.l.split(":"),ord=["nome","qtd","comp","larg"],j=ord.indexOf(k);
+    if(j>=0&&j<3){const nx=dlgC.querySelector(`[data-l="${i}:${ord[j+1]}"]`);nx&&nx.focus();nx&&nx.select&&nx.select();return;}
+    const n=+i+1;if(n>=S.lote.length){S.lote.push(linhaLote());folhaLote();}const nx=dlgC.querySelector(`[data-l="${n}:nome"]`);if(nx){nx.focus();nx.scrollIntoView({block:"nearest"});}return;}
   if(el.dataset.d){e.preventDefault();if(el.dataset.d==="nome"){dlgC.querySelector('[data-d="comp"]').focus();return;}if(el.dataset.d==="comp"){dlgC.querySelector('[data-d="larg"]').focus();return;}salvarPeca(S.draftNovo);return;}
   if(el.dataset.md){e.preventDefault();if(el.dataset.md==="item"){dlgC.querySelector('[data-md="preco"]').focus();return;}salvarMat(S.mNovo);return;}
 });
@@ -3007,6 +3062,10 @@ function acao(a){
     case "novaPeca":abrirPeca(null);break;
     case "salvarPeca":salvarPeca(false);break;
     case "salvarPecaNova":salvarPeca(true);break;
+    case "loteAbrir":abrirLote();break;
+    case "loteLinha":S.lote.push(linhaLote());folhaLote();setTimeout(()=>{const el=dlgC.querySelector(`[data-l="${S.lote.length-1}:nome"]`);el&&el.focus()},60);break;
+    case "loteColar":loteColar();break;
+    case "loteSalvar":loteSalvar();break;
     case "dupPeca":{const o=p.pecas.find(x=>x.id===S.draft.id);if(!o)return;const c=clone(S.draft);c.id=uid();p.pecas.splice(p.pecas.indexOf(o)+1,0,c);salvar(S.atual);render();fecharDlg();toast("Peça duplicada");break;}
     case "delPeca":p.pecas=p.pecas.filter(x=>x.id!==S.draft.id);salvar(S.atual);render();fecharDlg();toast("Peça excluída");break;
     case "novoMat":abrirMat(null);break;
@@ -3050,6 +3109,7 @@ document.addEventListener("click",e=>{
   if(b.dataset.dfiltro){S.filtro=b.dataset.dfiltro;S.view="lista";render();window.scrollTo(0,0);return;}
   if(b.dataset.abrir){abrir(b.dataset.abrir);return;}
   if(b.dataset.aba){S.aba=b.dataset.aba;S.confirmDel=false;const y=Math.min(window.scrollY,app.querySelector(".ptabs")?app.querySelector(".ptabs").offsetTop-60:0);render();window.scrollTo(0,Math.max(0,y));return;}
+  if(b.dataset.lrem!==undefined&&S.lote){S.lote.splice(+b.dataset.lrem,1);if(!S.lote.length)S.lote.push(linhaLote());folhaLote();return;}
   if(b.dataset.cortada&&p){p.cortadas=p.cortadas||{};const k=b.dataset.cortada;if(p.cortadas[k])delete p.cortadas[k];else{p.cortadas[k]=new Date().toISOString().slice(0,10);
       if(stIdx(p.status)<STATUS.indexOf("Corte")){p.status="Corte";toast("OS passou para a etapa Corte");}}
     salvar(S.atual);const y=window.scrollY;render();window.scrollTo(0,y);return;}
