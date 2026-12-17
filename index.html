@@ -1500,6 +1500,10 @@ const TIPOS_MOVEL={
   cama:{nome:"Cama",larg:1380,alt:350,prof:1880,cabAlt:1000,bau:false,portas:0,prateleiras:0,gavetas:0,divisoes:0,fundo:false,rodape:false,rodapeAlt:0},
   hometheater:{nome:"Painel com rack",larg:2000,alt:2200,prof:400,painelLarg:1900,painelAlt:2030,painelChao:170,rackAlt:450,peAlt:170,ripaLarg:30,ripaVao:15,prateleira:true,pratProf:250,pratDist:380,frente:"basculante",cava:true,prateleiraRack:true,tv:true,portas:3,prateleiras:0,gavetas:0,divisoes:0,fundo:true,rodape:false,rodapeAlt:0},
   painel:{nome:"Painel de TV",larg:1800,alt:1100,prof:18,altChao:600,ripado:false,ripaLarg:40,ripaVao:15,fundoPainel:true,nicho:false,nichoProf:250,tv:true,portas:0,prateleiras:0,gavetas:0,divisoes:0,fundo:false,rodape:false,rodapeAlt:0},
+  portaquarto:{nome:"Porta de quarto",larg:840,alt:2120,prof:140,esp:15,camadas:"2",abertura:"esquerda",guarnicao:true,guarnLarg:70,portas:0,prateleiras:0,gavetas:0,divisoes:0,fundo:false,rodape:false},
+  portabanheiro:{nome:"Porta de banheiro",larg:740,alt:2120,prof:140,esp:15,camadas:"2",abertura:"esquerda",ventilacao:true,guarnicao:true,guarnLarg:70,portas:0,prateleiras:0,gavetas:0,divisoes:0,fundo:false,rodape:false},
+  portasanfonada:{nome:"Porta sanfonada",larg:840,alt:2120,prof:140,esp:15,camadas:"1",folhas:4,guarnicao:true,guarnLarg:70,portas:0,prateleiras:0,gavetas:0,divisoes:0,fundo:false,rodape:false},
+  portacorrer:{nome:"Porta de correr",larg:840,alt:2120,prof:140,esp:15,camadas:"2",folhas:"1",lado:"direita",requadro:true,bando:true,fecho:true,guarnicao:true,guarnLarg:70,portas:0,prateleiras:0,gavetas:0,divisoes:0,fundo:false,rodape:false},
   piabanheiro:{nome:"Gabinete sob a pia",larg:980,alt:700,prof:500,esp:15,espFrente:18,nichoLarg:135,nichoPrat:1,gavetaoAlt:320,rodapeAlt:60,rodapeRecuo:60,fundoNicho:true,portas:0,prateleiras:0,gavetas:0,divisoes:0,fundo:false,rodape:false},
   piacozinha:{nome:"Balcão sob a pia",larg:1410,alt:665,prof:500,esp:15,espFrente:18,gavLarg:420,gavetas:3,portas:2,prateleira:true,pratDoTopo:300,vaoChao:75,moldura:true,prateleiras:0,divisoes:0,fundo:false,rodape:false,rodapeAlt:0},
   aereo:{nome:"Armário aéreo",larg:1200,alt:700,prof:350,portas:3,prateleiras:1,gavetas:0,divisoes:0,fundo:true,rodape:false,rodapeAlt:80}
@@ -1808,7 +1812,7 @@ function ajustesCanto(m){__m=m;
      ${coresMv(m,"corCaixa","Cor")}`);
 }
 /* ---------- catálogo completo de marcenaria ---------- */
-const GRUPOS=["Parede e prateleiras","Sala","Quarto","Cozinha","Banheiro e lavanderia","Escritório","Mesas"];
+const GRUPOS=["Parede e prateleiras","Sala","Quarto","Cozinha","Banheiro e lavanderia","Escritório","Mesas","Portas"];
 const CATALOGO={
   prateleira:{grupo:"Parede e prateleiras"},canto:{grupo:"Parede e prateleiras"},nicho:{grupo:"Parede e prateleiras"},tampo:{grupo:"Parede e prateleiras"},
   ripado:{nome:"Painel ripado",base:"painel",grupo:"Parede e prateleiras",ripado:true,tv:false,larg:1200,alt:2400,altChao:0},
@@ -1833,6 +1837,7 @@ const CATALOGO={
   torrequente:{nome:"Torre quente",base:"armario",grupo:"Cozinha",larg:700,alt:2200,prof:600,portas:2,prateleiras:2,gavetas:2,rodape:true,rodapeAlt:100,
     extras:(m,r)=>r.avisos.push("Deixe os vãos do forno e do micro-ondas nas medidas do aparelho, com ventilação atrás.")},
   ilha:{nome:"Ilha de cozinha",base:"balcao",grupo:"Cozinha",larg:1600,alt:900,prof:900,portas:4,prateleiras:1,divisoes:1,rodape:true,rodapeAlt:100},
+  portaquarto:{nome:"Porta de quarto",grupo:"Portas",acabCaixa:"lourofreijo",corCaixa:"#B8864F",acabFrente:"lourofreijo",corFrente:"#B8864F"},portabanheiro:{nome:"Porta de banheiro",grupo:"Portas"},portasanfonada:{nome:"Porta sanfonada",grupo:"Portas",acabCaixa:"carvalho",corCaixa:"#C99D68",acabFrente:"carvalho",corFrente:"#C99D68"},portacorrer:{nome:"Porta de correr",grupo:"Portas",acabCaixa:"carvalhohanover",corCaixa:"#CFAE84",acabFrente:"carvalhohanover",corFrente:"#CFAE84"},
   piabanheiro:{nome:"Gabinete sob a pia com nichos",grupo:"Banheiro e lavanderia",acabCaixa:"fb_saara",corCaixa:"#D0C7BE",acabFrente:"fb_saara",corFrente:"#D0C7BE"},
   gabinete:{nome:"Gabinete de banheiro",base:"aereo",grupo:"Banheiro e lavanderia",larg:800,alt:550,prof:450,portas:2,prateleiras:0,
     extras:(m,r)=>r.avisos.push("Confira o recorte da cuba e a saída do sifão antes de fechar o fundo.")},
@@ -2006,6 +2011,94 @@ function modeloHomeTheater(m){
   avisos.push("Antes de fechar o painel, deixe o furo ou o eletroduto para os cabos da TV passarem por trás das ripas.");
   return {parts,lista,avisos,ferragens:ferr,e,W:Ww,H:Hw,D:D+zF+40,dimW:{x0:xR,x1:xR+Wr,label:`rack ${Math.round(Wr)} mm`},dimH:{y0:0,y1:Htot,label:`${Math.round(Htot)} mm do chão`},Htot};
 }
+function modeloPorta(m){
+  const est={portaquarto:"giro",portabanheiro:"giro",portasanfonada:"sanfonada",portacorrer:"correr"}[m.tipo]||"giro",banho=m.tipo==="portabanheiro";
+  const e=Math.max(6,+m.esp||15),W=+m.larg||0,H=+m.alt||0,P=Math.max(60,+m.prof||140);
+  const cam=Math.max(1,Math.min(3,Math.round(m.camadas||1))),ef=e*cam,gL=Math.max(0,+m.guarnLarg||0);
+  const parts=[],lista=[],avisos=[],ferr=[];
+  const m0=450,top=350;
+  if(W<400||H<1200){avisos.push("Medidas do vão pequenas demais para uma porta.");return {parts,lista,avisos,ferragens:[],e,W,H,D:P};}
+  const pc=(nome,qtd,comp,larg,fita,o)=>{comp=Math.round(comp);larg=Math.round(larg);if(qtd>0&&comp>0&&larg>0)lista.push(Object.assign({nome,qtd,comp,larg,fita:fita||"",fundo:false},o||{}));};
+  const folhaPc=(nome,qtd,c,l)=>{pc(cam>1?`${nome} (${cam} chapas coladas)`:nome,qtd,c,l,"c1c2l1l2");if(cam>1)pc(`${nome} — camada sem fita`,qtd*(cam-1),c,l,"");};
+  const correr=est==="correr";
+  const nF=correr?Math.max(1,Math.min(2,Math.round(m.folhas||1))):est==="sanfonada"?Math.max(2,Math.min(8,Math.round(m.folhas||4))):1;
+  const sobre=correr?50:0,Wf=correr?(nF===1?W+2*sobre:W/2+sobre):0,lado=m.lado!=="esquerda";
+  const exL=correr&&(nF===2||!lado)?Wf:0,exR=correr&&(nF===2||lado)?Wf:0;
+  const Ww=W+2*m0+exL+exR,Hw=H+top,x0=m0+exL;
+  const add=(nome,cat,x,y,z,w,h,d)=>parts.push({nome,cat,x,y,z,w,h,d});
+  /* parede com o vão */
+  add("Parede","parede",0,0,0,x0,Hw,P);add("Parede","parede",x0+W,0,0,Ww-x0-W,Hw,P);add("Parede","parede",x0,H,0,W,Hw-H,P);
+  /* batente ou requadro */
+  const req=correr?m.requadro!==false:true;
+  if(req){add(correr?"Requadro":"Batente","caixa",x0,0,0,e,H,P);add(correr?"Requadro":"Batente","caixa",x0+W-e,0,0,e,H,P);add(correr?"Requadro":"Batente","caixa",x0+e,H-e,0,W-2*e,e,P);
+    pc(correr?"Requadro lateral":"Batente lateral",2,H,P,"");pc(correr?"Requadro superior":"Batente superior",1,W-2*e,P,"");}
+  const iW=req?W-2*e:W,iH=req?H-e:H,ix=req?x0+e:x0;
+  /* guarnições */
+  if(gL>0&&m.guarnicao!==false){const lados=correr?1:2;
+    const zz=correr?[-e]:[-e,P];
+    zz.forEach(z=>{add("Guarnição","caixa",x0-gL,0,z,gL,H+gL,e);add("Guarnição","caixa",x0+W,0,z,gL,H+gL,e);add("Guarnição","caixa",x0-gL,H,z,W+2*gL,gL,e);});
+    pc("Guarnição lateral",2*lados,H+gL,gL,"c1");pc("Guarnição superior",lados,W+2*gL,gL,"c1");}
+  const zF=(P-ef)/2;
+  if(est==="giro"){
+    const fc=banho&&m.ventilacao!==false?15:10,fw=iW-6,fh=iH-3-fc,dir=m.abertura==="direita";
+    add("Batedor","caixa",ix,0,zF+ef,15,iH,15);add("Batedor","caixa",ix+iW-15,0,zF+ef,15,iH,15);add("Batedor","caixa",ix+15,iH-15,zF+ef,iW-30,15,15);
+    pc("Batedor lateral",2,iH,30,"");pc("Batedor superior",1,iW-30,30,"");
+    add("Folha da porta","porta",ix+3,fc,zF,fw,fh,ef);
+    const hx=dir?ix+3+70:ix+3+fw-70-20;add("Maçaneta","puxador",hx,1000,zF+ef,20,140,50);add("Maçaneta","puxador",hx,1000,zF-50,20,140,50);
+    folhaPc("Folha da porta",1,fh,fw);
+    ferr.push(['Dobradiça 3½" para porta',fh>2200?4:3]);
+    ferr.push([banho?"Fechadura de banheiro (tranqueta) com maçaneta":"Fechadura interna com chave e maçaneta",1]);
+    if(banho&&m.ventilacao!==false)avisos.push("Folga de 15 mm embaixo da folha para ventilar o banheiro.");
+    if(banho)avisos.push("Banheiro: use MDF resistente à umidade (RU) na folha e no batente, e vede bem as bordas.");
+    avisos.push(`Folha: ${Math.round(fw)} × ${Math.round(fh)} mm, ${Math.round(ef)} mm de espessura. Abre com a dobradiça à ${dir?"direita":"esquerda"}.`);
+  }else if(est==="sanfonada"){
+    const fh=iH-25-8,fw=(iW-6-(nF-1)*3)/nF;
+    add("Trilho","puxador",ix,iH-25,zF,iW,25,ef);
+    for(let i=0;i<nF;i++)add("Folha da sanfonada","porta",ix+3+i*(fw+3),8,zF,fw,fh,ef);
+    add("Puxador","puxador",ix+3+(nF-1)*(fw+3)+fw-50,950,zF+ef,20,180,30);
+    folhaPc("Folha da sanfonada",nF,fh,fw);
+    ferr.push([`Trilho para porta sanfonada ${Math.round(iW)} mm`,1]);ferr.push(["Carrinho (rolete) do trilho",Math.ceil(nF/2)+1]);ferr.push(["Pino pivô superior e inferior",1]);
+    ferr.push(["Dobradiça entre as folhas",(nF-1)*3]);ferr.push(["Puxador",1]);ferr.push(["Fecho com ímã",1]);
+    avisos.push(`${nF} folhas de ${Math.round(fw)} × ${Math.round(fh)} mm. A porta dobra para o lado das dobradiças.`);
+    if(fw>320)avisos.push("Folhas largas dobram mal: considere mais folhas.");
+  }else{
+    const fh=H+50,zC=P+e+10,fx=x0-sobre;
+    for(let i=0;i<nF;i++)add("Folha de correr","porta",fx+i*Wf,0+10,zC,Wf,fh-10,ef);
+    const tL=nF===1?2*Wf+50:W+2*sobre+2*Wf+50,tx=nF===1?(lado?x0-sobre:x0-sobre-Wf-50):x0-sobre-Wf-25;
+    add("Trilho aparente","puxador",tx,fh+10,zC,tL,25,ef+10);
+    if(m.bando!==false){add("Bandô (cobre-trilho)","caixa",tx,fh,zC+ef+12,tL,140,e);pc("Bandô (cobre-trilho)",1,tL,140,"c1l1l2");pc("Tampa do bandô",1,tL,ef+30,"c1");}
+    for(let i=0;i<nF;i++){const px=nF===1?(lado?fx+50:fx+Wf-80):(i===0?fx+Wf-80:fx+Wf+50);add("Puxador","puxador",px,900,zC+ef,30,400,40);}
+    folhaPc("Folha de correr",nF,fh-10,Wf);
+    ferr.push([`Kit porta de correr aparente — trilho ${Math.round(tL)} mm, roldanas e batentes`,1]);ferr.push(["Guia de chão",nF]);ferr.push(["Puxador barra",nF]);
+    if(m.fecho!==false)ferr.push(["Fecho para porta de correr",1]);
+    avisos.push(`Folha${nF>1?"s":""}: ${Math.round(Wf)} × ${Math.round(fh-10)} mm. Ela cobre 5 cm de cada lado do vão e sobe 5 cm acima dele.`);
+    avisos.push(`Deixe ${Math.round(Wf)} mm de parede livre ${nF===1?`à ${lado?"direita":"esquerda"} do vão`:"de cada lado do vão"} para a porta correr.`);
+  }
+  ferr.push(["Parafuso 4,0 x 50",30]);if(!correr)ferr.push(["Espuma expansiva (para fixar o batente)",1]);
+  if(cam>1)ferr.push(["Cola para colar as camadas da folha",1]);
+  if(gL>0&&m.guarnicao!==false)ferr.push(["Prego sem cabeça (guarnições)",1]);
+  if(!correr)ferr.push([`Fita de borda ${Math.round(ef)>22?35:22} mm para a folha (metros)`,Math.ceil(lista.filter(x=>/Folha/.test(x.nome)&&/c1/.test(x.fita)).reduce((a,x)=>a+x.qtd*2*(x.comp+x.larg),0)*1.1/100)/10]);
+  return {parts,lista,avisos,ferragens:ferr,e,W:Ww,H:Hw,D:P+(correr?e+60:2*e),dimW:{x0,x1:x0+W,label:`vão ${Math.round(W)} mm`},dimH:{y0:0,y1:H,label:`vão ${Math.round(H)} mm`}};
+}
+function ajustesPorta(m){__m=m;const est={portaquarto:"giro",portabanheiro:"giro",portasanfonada:"sanfonada",portacorrer:"correr"}[m.tipo];
+  return `<section class="card section-gap"><h3>${icon("sliders",18)}Medidas do vão</h3>
+    <div class="fields">
+      <div class="three">${campoMv("larg","Largura do vão")}${campoMv("alt","Altura do vão")}${campoMv("prof","Parede")}</div>
+      ${est==="giro"?linhaChips("Lado da dobradiça",chipMv(m,"abertura","esquerda","Esquerda")+chipMv(m,"abertura","direita","Direita")):""}
+      ${est==="correr"?linhaChips("Quantas folhas",chipMv(m,"folhas","1","1 folha")+chipMv(m,"folhas","2","2 folhas (abre ao meio)"))+(+m.folhas===2?"":linhaChips("Abre correndo para",chipMv(m,"lado","esquerda","Esquerda")+chipMv(m,"lado","direita","Direita"))):""}
+      ${est==="sanfonada"?contadorMv("folhas","Número de folhas",2):""}
+      ${linhaChips("Espessura da folha",[1,2,3].map(n=>chipMv(m,"camadas",String(n),`${n*(+m.esp||15)} mm`)).join(""))}
+    </div>
+    <details class="mais" ${S.mais?"open":""}><summary>Mais opções</summary><div class="fields">
+      ${m.tipo==="portabanheiro"?switchMv(m,"ventilacao","Folga para ventilar","15 mm entre a folha e o chão"):""}
+      ${est==="correr"?switchMv(m,"requadro","Requadro do vão","Reveste as laterais e o alto do vão com MDF")+switchMv(m,"bando","Bandô","Peça de MDF que esconde o trilho")+switchMv(m,"fecho","Fecho","Para trancar a porta de correr"):""}
+      ${switchMv(m,"guarnicao","Guarnição (alizar)",est==="correr"?"Só do lado de dentro do vão":"Dos dois lados da parede")}
+      ${m.guarnicao!==false?campoMv("guarnLarg","Largura da guarnição"):""}
+      ${campoMv("esp","Espessura da chapa")}
+      ${coresMv(m,"corFrente","Padrão da folha")}
+      ${coresMv(m,"corCaixa","Padrão do batente e das guarnições")}
+    </div></details></section>`;
+}
 function modeloPiaBanheiro(m){
   const e=Math.max(6,+m.esp||15),ef=Math.max(6,+m.espFrente||e),W=+m.larg||0,H=+m.alt||0,D=+m.prof||0;
   const rod=Math.max(0,+m.rodapeAlt||0),rec=Math.max(0,Math.min(D/3,+m.rodapeRecuo||0));
@@ -2163,6 +2256,7 @@ function modelo(m){
   if(m.tipo==="cama")return modeloCama(m);
   if(m.tipo==="painel")return modeloPainel(m);
   if(m.tipo==="hometheater")return modeloHomeTheater(m);
+  if(/^porta(quarto|banheiro|sanfonada|correr)$/.test(m.tipo))return modeloPorta(m);
   if(m.tipo==="piabanheiro")return modeloPiaBanheiro(m);
   if(m.tipo==="piacozinha")return modeloPiaCozinha(m);
   if(m.tipo==="prateleira")return modeloPrateleira(m);
@@ -2230,6 +2324,8 @@ function descricaoMovel(m){
 }
 function descricaoMovelBase(m){
   if(m.tipo==="hometheater"){const n=m.portas||3;const r0=modeloHomeTheater(m);return {titulo:"Painel com rack",medidas:`painel ${m.painelLarg||m.larg-100} × ${Math.round((r0.Htot||0)-(m.painelChao==null||m.painelChao===""?(+m.peAlt||170):+m.painelChao))} · rack ${m.larg} × ${m.rackAlt} × ${m.prof} mm`,itens:["painel ripado",`rack com ${n} ${m.frente==="gavetas"?"gaveta":"frente"}${n>1?"s":""}`,m.frente==="gavetas"?"":"basculante"+(n>1?"s":""),m.prateleira!==false?"prateleira em cima":"",+m.peAlt>0?"pés palito":""].filter(Boolean).join(", ")};}
+  if(/^porta(quarto|banheiro|sanfonada|correr)$/.test(m.tipo)){const r=modeloPorta(m),f=r.lista.find(x=>/^Folha/.test(x.nome)),nF=+m.folhas||1;
+    return {titulo:TIPOS_MOVEL[m.tipo].nome,medidas:`vão ${m.larg} × ${m.alt} mm`,itens:[f?`${m.tipo==="portasanfonada"?nF+" folhas de ":m.tipo==="portacorrer"&&nF===2?"2 folhas de ":"folha "}${f.larg} × ${f.comp} mm`:"",`${(+m.camadas||1)*(+m.esp||15)} mm de espessura`,m.tipo==="portacorrer"?"trilho aparente":"com batente",m.guarnicao!==false?"guarnição":""].filter(Boolean).join(", ")};}
   if(m.tipo==="piabanheiro"){const n=m.nichoPrat??1;return {titulo:"Gabinete sob a pia",medidas:`${m.larg} × ${m.alt} × ${m.prof} mm`,itens:[+m.nichoLarg>0?`2 nichos${n?` com ${n} prateleira${n>1?"s":""}`:""}`:"",`basculante e gavetão`,+m.rodapeAlt>0?`rodapé recuado de ${m.rodapeAlt} mm`:""].filter(Boolean).join(", ")};}
   if(m.tipo==="piacozinha"){const P=m.portas||2,g=+m.gavLarg>0?(m.gavetas||3):0;return {titulo:"Balcão sob a pia",medidas:`${m.larg} × ${m.alt} × ${m.prof} mm`,itens:[`${P} porta${P>1?"s":""}`,g?`gaveteiro com ${g} gaveta${g>1?"s":""}`:"",m.prateleira!==false?"prateleira":"",+m.vaoChao>0?`suspenso a ${m.vaoChao} mm do chão`:""].filter(Boolean).join(", ")};}
   if(m.tipo==="cama"){const r=modeloCama(m);return {titulo:r.tam?`Cama ${r.tam.toLowerCase()}`:"Cama",medidas:`colchão ${m.larg} × ${m.prof} mm`,itens:[m.bau?"com baú":"",`cabeceira de ${m.cabAlt} mm`,`base de ${m.alt} mm`].filter(Boolean).join(", ")};}
@@ -2346,7 +2442,7 @@ function coresPorPeca(m){const g=grupoPecas(m);if(g.length<2)return "";const n=O
         <button type="button" class="btn sm" data-padrao="peca:${esc(pt.nome)}">Trocar</button></div>`;}).join("")}</div>
     ${n?`<button type="button" class="btn wide section-gap" data-pecareset="*">Voltar todas ao padrão do móvel</button>`:""}</details>`;}
 function dlgPadrao(k){
-  const p=S.projetos.get(S.atual);if(!p||!p.movel)return;const m=p.movel;const ehPeca=k.startsWith("peca:"),nomeP=ehPeca?k.slice(5):"";const atual=ehPeca?(padPeca(m,nomeP)||padraoDe(m,/^(Porta|Frente|Ripa)/.test(nomeP)?"corFrente":"corCaixa")):padraoDe(m,k);S.padK=k;const g=S.padGrp||"Todos";
+  const p=S.projetos.get(S.atual);if(!p||!p.movel)return;const m=p.movel;const ehPeca=k.startsWith("peca:"),nomeP=ehPeca?k.slice(5):"";const atual=ehPeca?(padPeca(m,nomeP)||padraoDe(m,/^(Porta|Frente|Ripa|Folha)/.test(nomeP)?"corFrente":"corCaixa")):padraoDe(m,k);S.padK=k;const g=S.padGrp||"Todos";
   const lista=PADROES.filter(x=>g==="Todos"||x.grupo===g);
   const alvo=ehPeca?`só a peça “${esc(nomeP)}”`:k==="corFrente"?"portas e frentes":"caixa (ou peça inteira)";
   abrirDlg(`${cab("Padrão do MDF")}
@@ -2426,7 +2522,7 @@ function aplicarMovel(p){
   const temFundo=r.lista.some(x=>x.fundo);const idFundo=temFundo?chapaFundo(p):null;
   const manuais=p.pecas.filter(x=>!(x.origem==="movel"&&x.movelId===p.movel.id));
   const geradas=r.lista.map(x=>{const f={c1:false,c2:false,l1:false,l2:false};["c1","c2","l1","l2"].forEach(k=>{if(x.fita.includes(k))f[k]=true});
-    return {id:uid(),nome:x.nome,qtd:x.qtd,comp:x.comp,larg:x.larg,material:x.fundo?idFundo:(x.esp&&+x.esp!==espM)?chapaPadrao(p,(padPeca(mv,x.nome)||padraoDe(mv,/^(Porta|Frente|Ripa)/.test(x.nome)?"corFrente":"corCaixa")).chapa||(padPeca(mv,x.nome)||padraoDe(mv,/^(Porta|Frente|Ripa)/.test(x.nome)?"corFrente":"corCaixa")).nome,+x.esp):(padPeca(mv,x.nome)?chapaPadrao(p,padPeca(mv,x.nome).chapa||padPeca(mv,x.nome).nome,espM):(/^(Porta|Frente|Ripa)/.test(x.nome)?idFrente:principal)),veio:false,fita:f,origem:"movel",movelId:p.movel.id,curva:x.curva||"",curvaMm:x.curvaMm||0};});
+    return {id:uid(),nome:x.nome,qtd:x.qtd,comp:x.comp,larg:x.larg,material:x.fundo?idFundo:(x.esp&&+x.esp!==espM)?chapaPadrao(p,(padPeca(mv,x.nome)||padraoDe(mv,/^(Porta|Frente|Ripa|Folha)/.test(x.nome)?"corFrente":"corCaixa")).chapa||(padPeca(mv,x.nome)||padraoDe(mv,/^(Porta|Frente|Ripa|Folha)/.test(x.nome)?"corFrente":"corCaixa")).nome,+x.esp):(padPeca(mv,x.nome)?chapaPadrao(p,padPeca(mv,x.nome).chapa||padPeca(mv,x.nome).nome,espM):(/^(Porta|Frente|Ripa|Folha)/.test(x.nome)?idFrente:principal)),veio:false,fita:f,origem:"movel",movelId:p.movel.id,curva:x.curva||"",curvaMm:x.curvaMm||0};});
   p.pecas=[...geradas,...manuais];
   limparChapas(p);
   if(!p.nome.trim())p.nome=descricaoMovel(p.movel).titulo;
@@ -2452,7 +2548,7 @@ function parseMovel(txt){
   const V=[[/guarda.?roupa|roupeiro/,"guardaroupa"],[/cabeceira (?:de|da|pra|para) cama|painel de cabeceira|cabeceira ripada|cabeceira estofada/,"cabeceiraCama"],[/\bcama\b|\bbox\b.*ba[uú]/,"cama"],
     [/painel.*\brack\b|\brack\b.*painel|home ?theat(?:er|re)/,"hometheater"],[/painel ripado|\bripado\b/,"ripado"],[/painel/,"painel"],[/aparador/,"aparador"],[/buffet|buf[eê]/,"buffet"],[/cristaleira/,"cristaleira"],[/mesa de centro/,"mesacentro"],
     [/mesa (?:de )?(?:canto|lateral|apoio)|mesinha/,"mesalateral"],[/c[oô]moda/,"comoda"],[/sapateira/,"sapateira"],[/penteadeira/,"penteadeira"],[/paneleiro/,"paneleiro"],
-    [/torre quente|torre (?:de|do|pra) (?:forno|micro)/,"torrequente"],[/\bilha\b/,"ilha"],[/espelheira/,"espelheira"],[/(?:sob|embaixo d[ae]|debaixo d[ae]) (?:a )?pia.*(?:banheiro|nicho)|(?:banheiro|nicho).*(?:sob|embaixo d[ae]|debaixo d[ae]) (?:a )?pia|gabinete.*nicho/,"piabanheiro"],[/(?:sob|embaixo d[ae]|debaixo d[ae]) (?:a )?pia|balc[aã]o d[ae] pia|gabinete d[ae] cozinha/,"piacozinha"],[/gabinete|banheiro|cuba/,"gabinete"],[/lavanderia|[áa]rea de servi[çc]o/,"lavanderia"],[/mesa de jantar/,"mesa"]];
+    [/torre quente|torre (?:de|do|pra) (?:forno|micro)/,"torrequente"],[/\bilha\b/,"ilha"],[/porta sanfonada|porta camar[aã]o|sanfonada/,"portasanfonada"],[/porta de correr|porta deslizante|correr/,"portacorrer"],[/porta d[eo] banheiro/,"portabanheiro"],[/porta d[eo] quarto|porta de giro|porta interna|porta de abrir/,"portaquarto"],[/espelheira/,"espelheira"],[/(?:sob|embaixo d[ae]|debaixo d[ae]) (?:a )?pia.*(?:banheiro|nicho)|(?:banheiro|nicho).*(?:sob|embaixo d[ae]|debaixo d[ae]) (?:a )?pia|gabinete.*nicho/,"piabanheiro"],[/(?:sob|embaixo d[ae]|debaixo d[ae]) (?:a )?pia|balc[aã]o d[ae] pia|gabinete d[ae] cozinha/,"piacozinha"],[/gabinete|banheiro|cuba/,"gabinete"],[/lavanderia|[áa]rea de servi[çc]o/,"lavanderia"],[/mesa de jantar/,"mesa"]];
   for(const [re,k] of V){if(re.test(s)&&!(k==="cama"&&/cabeceira/.test(s)&&!/\bcama\b.*(?:com|e) cabeceira/.test(s))){r.tipo=k;break;}}
   if(r.tipo==="cama"){const tz=[[/solteir/,880,1880],[/vi[uú]va/,1280,1880],[/queen/,1580,1980],[/king/,1930,2030],[/casal/,1380,1880]].find(x=>x[0].test(s));if(tz){r._tamL=tz[1];r._tamC=tz[2];}if(/ba[uú]/.test(s))r.bau=true;}
   if(["painel","ripado","cabeceiraCama"].includes(r.tipo)){if(/ripad|ripa/.test(s))r.ripado=true;if(/prateleira|bandeja|nicho/.test(s))r.nicho=true;}
@@ -2656,7 +2752,7 @@ function vMovel(p){
     <div class="as-actions"><button class="btn dark" data-aba="corte">${icon("cut",18)}Ver plano de corte</button><button class="btn" data-aba="pecas">${icon("pieces",18)}Lista de peças</button></div>
     <button class="btn tape wide section-gap" data-act="mvSalvar">${icon("plus",18)}Salvar e adicionar outro móvel</button>
   </section>
-  ${({cama:ajustesCama,painel:ajustesPainel,hometheater:ajustesHomeTheater,piabanheiro:ajustesPiaBanheiro,piacozinha:ajustesPiaCozinha,prateleira:ajustesPrateleira,canto:ajustesCanto,tampo:ajustesTampo,suspensa:ajustesSuspensa,escrivaninha:ajustesEscrivaninha,mesa:ajustesMesa}[m.tipo]||ajustesCaixa)(m)}
+  ${({cama:ajustesCama,painel:ajustesPainel,hometheater:ajustesHomeTheater,portaquarto:ajustesPorta,portabanheiro:ajustesPorta,portasanfonada:ajustesPorta,portacorrer:ajustesPorta,piabanheiro:ajustesPiaBanheiro,piacozinha:ajustesPiaCozinha,prateleira:ajustesPrateleira,canto:ajustesCanto,tampo:ajustesTampo,suspensa:ajustesSuspensa,escrivaninha:ajustesEscrivaninha,mesa:ajustesMesa}[m.tipo]||ajustesCaixa)(m)}
   ${coresPorPeca(m)}
   <div class="section-gap">${box}</div>
 
@@ -2729,6 +2825,10 @@ function iconeTipo(k){
     nicho:`<rect x="10" y="14" width="28" height="20" ${f}/><rect x="14" y="18" width="20" height="12" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="2 2"/>`};
   Object.assign(d,{
     cama:`<rect x="4" y="10" width="40" height="14" rx="2" ${f}/><rect x="4" y="24" width="40" height="10" ${f}/><rect x="8" y="17" width="12" height="7" rx="2" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/><rect x="28" y="17" width="12" height="7" rx="2" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/><path d="M6 34v5M42 34v5" stroke="var(--ink)" stroke-width="2"/>`,
+    portaquarto:`<rect x="12" y="4" width="24" height="40" ${f}/><rect x="15" y="7" width="18" height="37" fill="none" stroke="var(--ink)" stroke-width="1.4"/><circle cx="30" cy="26" r="1.8" fill="var(--ink)"/>`,
+    portabanheiro:`<rect x="12" y="4" width="24" height="40" ${f}/><rect x="15" y="7" width="18" height="35" fill="none" stroke="var(--ink)" stroke-width="1.4"/><circle cx="30" cy="25" r="1.8" fill="var(--ink)"/><path d="M17 11h14M17 14h14M17 17h14" stroke="var(--muted)" stroke-width="1.2"/>`,
+    portasanfonada:`<path d="M8 8h32M8 44V8M40 44V8" stroke="var(--ink)" stroke-width="1.6" fill="none"/><path d="M10 10h7v34h-7zM17 10h7v34h-7zM24 10h7v34h-7zM31 10h7v34h-7z" ${f}/>`,
+    portacorrer:`<path d="M4 7h40" stroke="var(--ink)" stroke-width="2"/><rect x="6" y="9" width="22" height="35" ${f}/><rect x="28" y="12" width="14" height="32" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="3 2"/><path d="M24 22v10" stroke="var(--ink)" stroke-width="2"/><path d="M31 27h8M36 24l3 3-3 3" stroke="var(--muted)" stroke-width="1.4" fill="none"/>`,
     piabanheiro:`<rect x="4" y="10" width="40" height="28" ${f}/><path d="M12 10v28M36 10v28M4 21h8M36 21h8M12 24h24" stroke="var(--ink)" stroke-width="1.6"/><path d="M15 13h18M15 27h18" stroke="var(--muted)" stroke-width="2"/><path d="M8 38v4h32v-4" stroke="var(--ink)" stroke-width="1.6" fill="none"/>`,
     piacozinha:`<rect x="3" y="8" width="42" height="26" ${f}/><path d="M15 8v26M29 8v26M29 16.7h16M29 25.3h16" stroke="var(--ink)" stroke-width="1.6"/><path d="M5 11h8M17 11h10M31 11h12M31 19.5h12M31 28h12" stroke="var(--muted)" stroke-width="1.8"/><path d="M3 42h42" stroke="var(--muted)" stroke-width="2" stroke-dasharray="3 3"/>`,
     hometheater:`<rect x="8" y="3" width="32" height="28" ${f}/><path d="M12 3v28M16 3v28M20 3v28M24 3v28M28 3v28M32 3v28M36 3v28" stroke="var(--ink)" stroke-width="1"/><rect x="7" y="8" width="34" height="2.5" rx="1" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.2"/><rect x="15" y="13" width="18" height="10" fill="var(--ink)"/><rect x="5" y="31" width="38" height="8" ${f}/><path d="M17.7 31v8M30.3 31v8" stroke="var(--ink)" stroke-width="1.2"/><path d="M9 39l-2 6M39 39l2 6M24 39v5" stroke="var(--ink)" stroke-width="2"/>`,
@@ -3118,7 +3218,7 @@ document.addEventListener("click",e=>{
   if(b.dataset.peca){abrirPeca(b.dataset.peca);return;}
   if(b.dataset.preset&&p){p.movel=novoMovel(b.dataset.preset,p);aplicarMovel(p);salvar(S.atual);S.vista="3d";render();window.scrollTo(0,0);return;}
   if(b.dataset.tipo&&p&&p.movel){const o=p.movel;const m=novoMovel(b.dataset.tipo,p);m.corCaixa=o.corCaixa;m.corFrente=o.corFrente;m.esp=o.esp;m.id=o.id;p.movel=m;aplicarMovel(p);salvar(S.atual);redesenhar();return;}
-  if(b.dataset.mvs&&p&&p.movel){const k=b.dataset.mvs;const lim=k==="nichoPrat"?4:(p.movel.tipo==="piacozinha"&&k==="portas")?4:(p.movel.tipo==="piacozinha"&&k==="gavetas")?5:(p.movel.tipo==="escrivaninha"&&k==="gavetas")?3:(p.movel.tipo==="suspensa"&&k==="prateleiras")?5:{portas:8,gavetas:12,prateleiras:20,divisoes:8,qtd:200}[k];p.movel[k]=Math.max(k==="qtd"||(p.movel.tipo==="piacozinha"&&(k==="portas"||k==="gavetas"))?1:0,Math.min(lim,(p.movel[k]||0)+Number(b.dataset.dd)));aplicarMovel(p);salvar(S.atual);redesenhar();return;}
+  if(b.dataset.mvs&&p&&p.movel){const k=b.dataset.mvs;const lim=k==="nichoPrat"?4:(p.movel.tipo==="piacozinha"&&k==="portas")?4:(p.movel.tipo==="piacozinha"&&k==="gavetas")?5:(p.movel.tipo==="escrivaninha"&&k==="gavetas")?3:(p.movel.tipo==="suspensa"&&k==="prateleiras")?5:{portas:8,gavetas:12,prateleiras:20,divisoes:8,qtd:200,folhas:8}[k];p.movel[k]=Math.max(k==="folhas"?2:k==="qtd"||(p.movel.tipo==="piacozinha"&&(k==="portas"||k==="gavetas"))?1:0,Math.min(lim,(p.movel[k]||0)+Number(b.dataset.dd)));aplicarMovel(p);salvar(S.atual);redesenhar();return;}
   if(b.dataset.padrao&&p&&p.movel){dlgPadrao(b.dataset.padrao);return;}
   if(b.dataset.pecareset&&p&&p.movel){const n=b.dataset.pecareset;if(n==="*")p.movel.coresPecas={};else{const cp=Object.assign({},p.movel.coresPecas);delete cp[n];p.movel.coresPecas=cp;}S.corPecaAberto=true;aplicarMovel(p);salvar(S.atual);redesenhar();toast("Peça voltou ao padrão do móvel.");return;}
   if(b.dataset.padgrp){S.padGrp=b.dataset.padgrp;const st=dlgC.scrollTop;dlgPadrao(S.padK);dlgC.scrollTop=0;return;}
